@@ -2,6 +2,7 @@ package tui
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/charmbracelet/bubbles/progress"
 	tea "github.com/charmbracelet/bubbletea"
@@ -11,6 +12,9 @@ import (
 type trackModel struct {
 	title    string
 	progress progress.Model
+
+	currentPosition time.Duration
+	totalLength     time.Duration
 
 	width, height int
 }
@@ -30,13 +34,6 @@ func (m trackModel) Init() tea.Cmd {
 
 func (m trackModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
-	case tea.KeyMsg:
-		switch msg.String() {
-		case "]":
-			return m, m.progress.IncrPercent(0.1)
-		case "[":
-			return m, m.progress.DecrPercent(0.1)
-		}
 	case tea.WindowSizeMsg:
 		m.progress.Width = calcByPercentage(m.width, 50)
 	case progress.FrameMsg:
@@ -52,11 +49,16 @@ func (m trackModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 func (m trackModel) View() string {
 	titleView := customTitleStyle.Render(m.title)
 
+	formattedTime := fmt.Sprintf(
+		"%s / %s", formatDuration(m.currentPosition), formatDuration(m.totalLength))
+
+	// TODO: Add volume visualizer
 	progressView := lipgloss.JoinHorizontal(
 		lipgloss.Center,
 		m.progress.View(),
-		fmt.Sprintf("%.2f", 0.0),
+		formattedTime,
 	)
+
 	progressView = lipgloss.Place(
 		m.width, m.height,
 		lipgloss.Center,
@@ -65,4 +67,20 @@ func (m trackModel) View() string {
 	)
 
 	return lipgloss.JoinVertical(lipgloss.Top, titleView, progressView)
+}
+
+func (m *trackModel) UpdatePosition(current, total time.Duration) {
+	m.currentPosition = current
+	m.totalLength = total
+
+	percent := current.Seconds() / total.Seconds()
+	m.progress.SetPercent(percent)
+}
+
+func formatDuration(d time.Duration) string {
+	h := int(d.Hours())
+	m := int(d.Minutes()) % 60
+	s := int(d.Seconds()) % 60
+
+	return fmt.Sprintf("%02d:%02d:%02d", h, m, s)
 }

@@ -47,7 +47,7 @@ func (f *FileResource) Read(p []byte) (n int, err error) {
 		reqStart := max(start, f.downloadedPos)
 		reqEnd := min(max(end, reqStart+chunkSize), f.size)
 
-		byteRange, err := requestByteRange(f.url, reqStart, reqEnd)
+		byteRange, err := RequestByteRange(f.url, reqStart, reqEnd)
 		if err != nil {
 			return 0, err
 		}
@@ -72,11 +72,7 @@ func (f *FileResource) Close() error {
 	return nil
 }
 
-func (f *FileResource) Size() int64 {
-	return f.size
-}
-
-func requestByteRange(url string, start, end int64) ([]byte, error) {
+func RequestByteRange(url string, start, end int64) ([]byte, error) {
 	req, err := http.NewRequest("GET", url, nil)
 	if err != nil {
 		return nil, err
