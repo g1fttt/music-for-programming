@@ -6,7 +6,7 @@ import (
 	"net/http"
 )
 
-// TODO: Lazy cache
+// TODO: Lazy cache on disk
 type FileResource struct {
 	url string
 
@@ -17,11 +17,13 @@ type FileResource struct {
 	downloadedPos int64
 }
 
+const chunkSize = 1024 * 1024 // 1MB
+
 func NewFileResource(url string, size int64) *FileResource {
 	return &FileResource{
 		url: url,
 
-		data: make([]byte, size),
+		data: make([]byte, chunkSize*4),
 
 		size:          size,
 		currentPos:    0,
@@ -41,9 +43,7 @@ func (f *FileResource) Read(p []byte) (n int, err error) {
 	end := f.currentPos + n64
 
 	// Out of data. Must download more.
-	if end > f.downloadedPos {
-		const chunkSize = 1024 * 1024 // 1MB
-
+	if end >= f.downloadedPos-(chunkSize/2) {
 		reqStart := max(start, f.downloadedPos)
 		reqEnd := min(max(end, reqStart+chunkSize), f.size)
 

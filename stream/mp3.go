@@ -92,7 +92,7 @@ func totalAudioFrames(url string) (uint32, error) {
 	return totalAudioFrames, nil
 }
 
-// TODO: Parse info directly froma audio file
+// TODO: Parse info directly from an audio file
 func framesToSeconds(frames uint32) uint32 {
 	return frames * 1152 / 44100
 }
