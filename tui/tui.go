@@ -22,7 +22,7 @@ const (
 	trackListStartingWidthPercent = 100
 )
 
-type tickMsg tea.Msg
+type tickMsg time.Time
 
 func tick() tea.Cmd {
 	return tea.Tick(time.Millisecond*500, func(t time.Time) tea.Msg {
@@ -92,12 +92,18 @@ func (m model) Init() tea.Cmd {
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.KeyMsg:
-		switch msg.String() {
-		case "ctrl+c":
+		if msg.String() == "ctrl+c" {
 			return m, tea.Quit
-		case "+", "=":
+		}
+
+		if m.trackList.SettingFilter() {
+			break
+		}
+
+		switch msg.String() {
+		case "+":
 			m.player.UpdateVolume(0.5)
-		case "-", "_":
+		case "-":
 			m.player.UpdateVolume(-0.5)
 		case "q":
 			m.currentTrackIndex = invalidTrackIndex
@@ -106,8 +112,11 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.player.Stop()
 
 			return m, tea.WindowSize()
+		case " ":
+			m.player.TogglePaused()
+			m.trackModel.paused = m.player.IsPaused()
 		case "enter":
-			if m.trackList.SettingFilter() {
+			if m.trackList.SelectedItem() == nil {
 				break
 			}
 
@@ -138,15 +147,19 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.processWindowSizeMsg(msg)
 	case tickMsg:
 		m.trackModel.UpdatePosition(m.player.Position(), m.player.Length())
+
+		return m, tick()
 	}
 
 	var trackListCmd tea.Cmd
 	m.trackList, trackListCmd = m.trackList.Update(msg)
 
+	m.trackModel.volume = m.player.Volume()
+
 	updatedTrackModel, trackModelCmd := m.trackModel.Update(msg)
 	m.trackModel = updatedTrackModel.(trackModel)
 
-	return m, tea.Batch(trackListCmd, trackModelCmd, tick())
+	return m, tea.Batch(trackListCmd, trackModelCmd)
 }
 
 func (m model) View() string {

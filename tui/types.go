@@ -3,9 +3,11 @@ package tui
 import "github.com/charmbracelet/lipgloss"
 
 const (
-	accentColor    = "#588157"
-	selectionColor = "#A3B18A"
-	textColor      = "#DAD7CD"
+	accentColor     = "#588157"
+	selectionColor  = "#A3B18A"
+	textColor       = "#DAD7CD"
+	unfocusedColor  = "#454545"
+	unfocusedColor2 = "#555555"
 
 	invalidTrackIndex = -1
 )
