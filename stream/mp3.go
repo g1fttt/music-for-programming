@@ -40,8 +40,9 @@ func (m *Mp3Resource) Length() uint32 {
 }
 
 func id3v2TagSize(url string) (size int64, err error) {
-	id3v2, err := RequestByteRange(url, 0, 10)
-	if err != nil {
+	id3v2 := make([]byte, 10)
+
+	if err := RequestByteRange(url, 0, id3v2); err != nil {
 		return 0, err
 	}
 
@@ -63,8 +64,9 @@ func totalAudioFrames(url string) (uint32, error) {
 		return 0, err
 	}
 
-	byteRange, err := RequestByteRange(url, id3v2TagSize, id3v2TagSize*2)
-	if err != nil {
+	byteRange := make([]byte, id3v2TagSize)
+
+	if err := RequestByteRange(url, id3v2TagSize, byteRange); err != nil {
 		return 0, err
 	}
 
