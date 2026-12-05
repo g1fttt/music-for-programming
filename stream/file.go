@@ -54,18 +54,22 @@ func (f *FileResource) Read(p []byte) (n int, err error) {
 	}
 
 	n = min(int(f.size-f.currentPos), len(p), chunkSize)
-	n64 := int64(n)
 
 	start := f.currentPos
-	end := f.currentPos + n64
+	end := f.currentPos + int64(n)
 
+	// Are we about to request more data than our 4mb buffer able to hold?
+	//
+	// If so, then copy what is left and has not been played yet to the start of the buffer,
+	// erasing old and useless data in place.
 	if start-f.dataStart >= chunkSize && f.downloadedPos >= start {
 		copy(f.data, f.data[start-f.dataStart:f.downloadedPos-f.dataStart])
 		f.dataStart = start
 	}
 
-	// Out of data
-	if f.downloadedPos < f.size && end >= f.downloadedPos-(chunkSize/2) && !f.downloading {
+	needsMore := end >= f.downloadedPos-(chunkSize/2)
+
+	if needsMore && f.downloadedPos < f.size && !f.downloading {
 		f.downloading = true
 
 		reqStart := max(start, f.downloadedPos)
@@ -88,7 +92,7 @@ func (f *FileResource) Read(p []byte) (n int, err error) {
 
 	copy(p, f.data[start-f.dataStart:end-f.dataStart])
 
-	f.currentPos += n64
+	f.currentPos += int64(n)
 
 	return n, nil
 }
