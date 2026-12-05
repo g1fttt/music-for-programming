@@ -35,6 +35,8 @@ func New() *Player {
 }
 
 func (p *Player) UpdateResource(url string, size int64) error {
+	p.Stop()
+
 	resource, err := stream.NewMp3Resource(url, size)
 	if err != nil {
 		return err
@@ -53,17 +55,13 @@ func (p *Player) UpdateResource(url string, size int64) error {
 	speaker.Lock()
 	defer speaker.Unlock()
 
-	if p.streamer != nil {
-		p.streamer.Close()
-	}
-
 	p.streamer = streamer
 
 	p.ctrl = &beep.Ctrl{Streamer: p.streamer, Paused: false}
 	p.volume = &effects.Volume{
 		Streamer: p.ctrl,
 		Base:     2.0,
-		Volume:   0.0,
+		Volume:   -4.0,
 		Silent:   false,
 	}
 
@@ -74,24 +72,51 @@ func (p *Player) UpdateResource(url string, size int64) error {
 }
 
 func (p *Player) Play() {
+	if p.streamer == nil {
+		return
+	}
+
 	speaker.Clear()
 	speaker.Play(p.volume)
 }
 
 func (p *Player) Stop() {
 	speaker.Clear()
+
+	if p.streamer != nil {
+		p.streamer.Close()
+	}
+
+	p.streamer = nil
+	p.ctrl = nil
+	p.volume = nil
+
+	p.length = 0
+	p.sampleRate = 0
+}
+
+func (p *Player) Volume() int {
+	if p.volume == nil {
+		return 0
+	}
+
+	return int((p.volume.Volume + 7.0) / 7.0 * 100.0)
 }
 
 func (p *Player) UpdateVolume(step float64) {
+	if p.volume == nil {
+		return
+	}
+
 	const (
 		minVolume float64 = -7.0
 		maxVolume float64 = 0.0
 	)
 
-	newVolume := p.volume.Volume + step
-
 	speaker.Lock()
 	{
+		newVolume := p.volume.Volume + step
+
 		p.volume.Volume = utils.Clamp(newVolume, minVolume, maxVolume)
 		p.volume.Silent = newVolume <= minVolume
 	}
@@ -99,6 +124,10 @@ func (p *Player) UpdateVolume(step float64) {
 }
 
 func (p *Player) TogglePaused() {
+	if p.ctrl == nil {
+		return
+	}
+
 	speaker.Lock()
 	defer speaker.Unlock()
 
@@ -106,6 +135,10 @@ func (p *Player) TogglePaused() {
 }
 
 func (p *Player) IsPaused() bool {
+	if p.ctrl == nil {
+		return false
+	}
+
 	return p.ctrl.Paused
 }
 
