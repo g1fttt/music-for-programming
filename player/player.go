@@ -109,14 +109,13 @@ func (p *Player) UpdateVolume(step float64) {
 	)
 
 	speaker.Lock()
-	{
-		newVolume := p.volumeValue + step
-		p.volumeValue = utils.Clamp(newVolume, minVolume, maxVolume)
+	defer speaker.Unlock()
 
-		p.volume.Volume = p.volumeValue
-		p.volume.Silent = newVolume <= minVolume
-	}
-	speaker.Unlock()
+	newVolume := p.volumeValue + step
+	p.volumeValue = utils.Clamp(newVolume, minVolume, maxVolume)
+
+	p.volume.Volume = p.volumeValue
+	p.volume.Silent = newVolume <= minVolume
 }
 
 func (p *Player) TogglePaused() {

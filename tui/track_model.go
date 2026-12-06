@@ -129,12 +129,17 @@ func (m trackModel) View() string {
 	return lipgloss.JoinVertical(lipgloss.Top, titleView, progressView, helpView)
 }
 
-func (m *trackModel) UpdatePosition(current, total time.Duration) {
+func (m *trackModel) UpdatePosition(current, total time.Duration) tea.Cmd {
 	m.currentPosition = current
 	m.totalLength = total
 
-	percent := current.Seconds() / total.Seconds()
-	m.progress.SetPercent(percent)
+	var percent float64
+
+	if total > 0 {
+		percent = current.Seconds() / total.Seconds()
+	}
+
+	return m.progress.SetPercent(percent)
 }
 
 func formatDuration(d time.Duration) string {

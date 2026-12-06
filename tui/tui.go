@@ -146,9 +146,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.WindowSizeMsg:
 		m.processWindowSizeMsg(msg)
 	case tickMsg:
-		m.trackModel.UpdatePosition(m.player.Position(), m.player.Length())
+		cmd := m.trackModel.UpdatePosition(m.player.Position(), m.player.Length())
 
-		return m, tick()
+		return m, tea.Batch(cmd, tick())
 	}
 
 	var trackListCmd tea.Cmd
