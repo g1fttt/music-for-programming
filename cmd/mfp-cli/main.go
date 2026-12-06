@@ -4,6 +4,7 @@ import (
 	"log"
 	"os"
 
+	"github.com/g1fttt/music-for-programming/player"
 	"github.com/g1fttt/music-for-programming/rss"
 	"github.com/g1fttt/music-for-programming/tui"
 )
@@ -16,6 +17,11 @@ func main() {
 
 	log.SetOutput(logFile)
 	log.SetFlags(log.Ldate | log.Ltime | log.Lshortfile)
+
+	if err := player.ReadOrCreateConfig(); err != nil {
+		panic(err)
+	}
+	defer player.SaveConfig()
 
 	rssFeed, err := rss.ParseURL("https://musicforprogramming.net/rss.xml")
 	if err != nil {

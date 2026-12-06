@@ -32,7 +32,7 @@ func New(rssFeed *gofeed.Feed) *tea.Program {
 
 type model struct {
 	rssFeed *gofeed.Feed
-	player  *player.Player
+	player  player.Player
 
 	trackList             list.Model
 	trackListWidthPercent int
@@ -68,7 +68,7 @@ func initialModel(rssFeed *gofeed.Feed) model {
 
 	return model{
 		rssFeed: rssFeed,
-		player:  player.New(),
+		player:  player.Player{},
 
 		trackList:             trackList,
 		trackListWidthPercent: trackListStartingWidthPercent,
@@ -98,9 +98,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 		switch msg.String() {
 		case "+":
-			m.player.UpdateVolume(0.5)
+			m.player.UpdateVolume(5)
 		case "-":
-			m.player.UpdateVolume(-0.5)
+			m.player.UpdateVolume(-5)
 		case "q":
 			m.currentTrackIndex = invalidTrackIndex
 			m.trackListWidthPercent = trackListStartingWidthPercent
@@ -141,8 +141,6 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	var trackListCmd tea.Cmd
 	m.trackList, trackListCmd = m.trackList.Update(msg)
-
-	m.trackModel.volume = m.player.Volume()
 
 	updatedTrackModel, trackModelCmd := m.trackModel.Update(msg)
 	m.trackModel = updatedTrackModel.(trackModel)

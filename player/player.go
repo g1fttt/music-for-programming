@@ -1,6 +1,7 @@
 package player
 
 import (
+	"math"
 	"time"
 
 	"github.com/g1fttt/music-for-programming/stream"
@@ -17,15 +18,8 @@ type Player struct {
 	ctrl   *beep.Ctrl
 	volume *effects.Volume
 
-	sampleRate  beep.SampleRate
-	length      time.Duration
-	volumeValue float64
-}
-
-func New() *Player {
-	return &Player{
-		volumeValue: -4.0,
-	}
+	sampleRate beep.SampleRate
+	length     time.Duration
 }
 
 func (p *Player) UpdateResource(url string, size int64) error {
@@ -54,9 +48,9 @@ func (p *Player) UpdateResource(url string, size int64) error {
 	p.ctrl = &beep.Ctrl{Streamer: p.streamer, Paused: false}
 	p.volume = &effects.Volume{
 		Streamer: p.ctrl,
-		Base:     2.0,
-		Volume:   p.volumeValue,
-		Silent:   false,
+		Base:     math.Pow(10.0, 1.0/20.0),
+		Volume:   percentToDB(AppConfig.Player.Volume),
+		Silent:   AppConfig.Player.Volume <= 0,
 	}
 
 	p.sampleRate = format.SampleRate
@@ -89,32 +83,21 @@ func (p *Player) Stop() {
 	p.sampleRate = 0
 }
 
-func (p *Player) Volume() int {
-	if p.volume == nil {
-		return 0
-	}
-
-	return int((p.volumeValue + 7.0) / 7.0 * 100.0)
-}
-
-func (p *Player) UpdateVolume(step float64) {
+func (p *Player) UpdateVolume(step int) {
 	if p.volume == nil {
 		return
 	}
 
-	const (
-		minVolume float64 = -7.0
-		maxVolume float64 = 0.0
-	)
-
 	speaker.Lock()
 	defer speaker.Unlock()
 
-	newVolume := p.volumeValue + step
-	p.volumeValue = clamp(newVolume, minVolume, maxVolume)
+	volume := &AppConfig.Player.Volume
 
-	p.volume.Volume = p.volumeValue
-	p.volume.Silent = newVolume <= minVolume
+	*volume = clamp(*volume+step, 0, 100)
+	newVolumeDB := percentToDB(*volume)
+
+	p.volume.Volume = newVolumeDB
+	p.volume.Silent = *volume == 0
 }
 
 func (p *Player) TogglePaused() {
@@ -148,6 +131,19 @@ func (p *Player) Length() time.Duration {
 	return p.length
 }
 
-func clamp(value, min_, max_ float64) float64 {
+func clamp(value, min_, max_ int) int {
 	return min(max(value, min_), max_)
+}
+
+const (
+	minDB = -50.0
+	maxDB = -10.0
+)
+
+func percentToDB(percent int) float64 {
+	if percent <= 0 {
+		return minDB
+	}
+
+	return minDB + (float64(percent)/100)*(maxDB-minDB)
 }

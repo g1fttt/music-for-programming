@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/g1fttt/music-for-programming/player"
+
 	"github.com/charmbracelet/bubbles/help"
 	"github.com/charmbracelet/bubbles/key"
 	"github.com/charmbracelet/bubbles/progress"
@@ -13,7 +15,6 @@ import (
 
 type trackModel struct {
 	title  string
-	volume int
 	paused bool
 
 	currentPosition time.Duration
@@ -100,7 +101,7 @@ func (m trackModel) View() string {
 	rightInfo := lipgloss.JoinVertical(
 		lipgloss.Left,
 		formattedTime,
-		textStyle.Render(fmt.Sprintf("Volume: %d%%", m.volume)),
+		textStyle.Render(fmt.Sprintf("Volume: %d%%", player.AppConfig.Player.Volume)),
 	)
 
 	progressView := lipgloss.JoinHorizontal(
