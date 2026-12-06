@@ -18,19 +18,14 @@ type Player struct {
 	ctrl   *beep.Ctrl
 	volume *effects.Volume
 
-	sampleRate beep.SampleRate
-	length     time.Duration
+	sampleRate  beep.SampleRate
+	length      time.Duration
+	volumeValue float64
 }
 
 func New() *Player {
 	return &Player{
-		streamer: nil,
-
-		ctrl:   nil,
-		volume: nil,
-
-		sampleRate: 0,
-		length:     0,
+		volumeValue: -4.0,
 	}
 }
 
@@ -61,7 +56,7 @@ func (p *Player) UpdateResource(url string, size int64) error {
 	p.volume = &effects.Volume{
 		Streamer: p.ctrl,
 		Base:     2.0,
-		Volume:   -4.0,
+		Volume:   p.volumeValue,
 		Silent:   false,
 	}
 
@@ -100,7 +95,7 @@ func (p *Player) Volume() int {
 		return 0
 	}
 
-	return int((p.volume.Volume + 7.0) / 7.0 * 100.0)
+	return int((p.volumeValue + 7.0) / 7.0 * 100.0)
 }
 
 func (p *Player) UpdateVolume(step float64) {
@@ -115,9 +110,10 @@ func (p *Player) UpdateVolume(step float64) {
 
 	speaker.Lock()
 	{
-		newVolume := p.volume.Volume + step
+		newVolume := p.volumeValue + step
+		p.volumeValue = utils.Clamp(newVolume, minVolume, maxVolume)
 
-		p.volume.Volume = utils.Clamp(newVolume, minVolume, maxVolume)
+		p.volume.Volume = p.volumeValue
 		p.volume.Silent = newVolume <= minVolume
 	}
 	speaker.Unlock()
