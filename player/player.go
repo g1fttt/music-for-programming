@@ -4,7 +4,6 @@ import (
 	"time"
 
 	"github.com/g1fttt/music-for-programming/stream"
-	"github.com/g1fttt/music-for-programming/utils"
 
 	"github.com/gopxl/beep/v2"
 	"github.com/gopxl/beep/v2/effects"
@@ -112,7 +111,7 @@ func (p *Player) UpdateVolume(step float64) {
 	defer speaker.Unlock()
 
 	newVolume := p.volumeValue + step
-	p.volumeValue = utils.Clamp(newVolume, minVolume, maxVolume)
+	p.volumeValue = clamp(newVolume, minVolume, maxVolume)
 
 	p.volume.Volume = p.volumeValue
 	p.volume.Silent = newVolume <= minVolume
@@ -147,4 +146,8 @@ func (p *Player) Position() time.Duration {
 
 func (p *Player) Length() time.Duration {
 	return p.length
+}
+
+func clamp(value, min_, max_ float64) float64 {
+	return min(max(value, min_), max_)
 }

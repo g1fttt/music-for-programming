@@ -5,8 +5,6 @@ import (
 	"time"
 
 	"github.com/g1fttt/music-for-programming/player"
-	"github.com/g1fttt/music-for-programming/utils"
-
 	"github.com/mmcdole/gofeed"
 
 	"github.com/charmbracelet/bubbles/list"
@@ -16,9 +14,7 @@ import (
 )
 
 const (
-	trackListMinWidthPercent = 40
-	trackListMaxWidthPercent = 60
-
+	trackListMinWidthPercent      = 40
 	trackListStartingWidthPercent = 100
 )
 
@@ -129,17 +125,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.player.UpdateResource(enclosure.URL, int64(size))
 			m.player.Play()
 
-			m.trackListWidthPercent = trackListStartingWidthPercent / 2
+			m.trackListWidthPercent = trackListMinWidthPercent
 
 			m.trackModel.title = item.Title
-
-			return m, tea.WindowSize()
-		case "shift+left":
-			m.trackListWidthPercent -= 10
-
-			return m, tea.WindowSize()
-		case "shift+right":
-			m.trackListWidthPercent += 10
 
 			return m, tea.WindowSize()
 		}
@@ -177,16 +165,6 @@ func (m model) View() string {
 }
 
 func (m *model) processWindowSizeMsg(msg tea.WindowSizeMsg) {
-	if m.validTrackChosen() {
-		m.trackListWidthPercent = utils.Clamp(
-			m.trackListWidthPercent,
-			trackListMinWidthPercent,
-			trackListMaxWidthPercent,
-		)
-	} else {
-		m.trackListWidthPercent = trackListStartingWidthPercent
-	}
-
 	trackListWidth := calcByPercentage(msg.Width, m.trackListWidthPercent)
 
 	topBorderSize := viewportStyle.GetBorderTopSize()
