@@ -3,8 +3,8 @@ package player
 import (
 	"time"
 
-	"github.com/g1fttt/mfp-cli/stream"
-	"github.com/g1fttt/mfp-cli/utils"
+	"github.com/g1fttt/music-for-programming/stream"
+	"github.com/g1fttt/music-for-programming/utils"
 
 	"github.com/gopxl/beep/v2"
 	"github.com/gopxl/beep/v2/effects"

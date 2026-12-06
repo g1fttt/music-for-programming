@@ -4,8 +4,8 @@ import (
 	"log"
 	"os"
 
-	"github.com/g1fttt/mfp-cli/rss"
-	"github.com/g1fttt/mfp-cli/tui"
+	"github.com/g1fttt/music-for-programming/rss"
+	"github.com/g1fttt/music-for-programming/tui"
 )
 
 func main() {

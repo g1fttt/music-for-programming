@@ -4,8 +4,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/g1fttt/mfp-cli/player"
-	"github.com/g1fttt/mfp-cli/utils"
+	"github.com/g1fttt/music-for-programming/player"
+	"github.com/g1fttt/music-for-programming/utils"
 
 	"github.com/mmcdole/gofeed"
 

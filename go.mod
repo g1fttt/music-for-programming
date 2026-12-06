@@ -1,4 +1,4 @@
-module github.com/g1fttt/mfp-cli
+module github.com/g1fttt/music-for-programming
 
 go 1.25.4
 
