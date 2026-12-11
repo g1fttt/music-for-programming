@@ -3,6 +3,7 @@ package main
 import (
 	"log"
 	"os"
+	"path/filepath"
 
 	"github.com/g1fttt/music-for-programming/player"
 	"github.com/g1fttt/music-for-programming/rss"
@@ -10,7 +11,9 @@ import (
 )
 
 func main() {
-	logFile, err := os.OpenFile("log.txt", os.O_CREATE|os.O_WRONLY, 0666)
+	logFilePath := filepath.Join(player.AppConfigPath, "log.txt")
+
+	logFile, err := os.OpenFile(logFilePath, os.O_CREATE|os.O_WRONLY, 0666)
 	if err != nil {
 		panic("Log file initialization failed")
 	}

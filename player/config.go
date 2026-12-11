@@ -9,10 +9,10 @@ import (
 )
 
 var (
-	configPath = configdir.LocalConfig("mfp-cli")
-	configFile = filepath.Join(configPath, "config.ini")
+	AppConfigPath = configdir.LocalConfig("mfp-cli")
+	AppConfig     = DefaultConfig()
 
-	AppConfig = DefaultConfig()
+	configFilePath = filepath.Join(AppConfigPath, "config.ini")
 )
 
 type PlayerConfig struct {
@@ -32,15 +32,15 @@ func DefaultConfig() Config {
 }
 
 func ReadOrCreateConfig() error {
-	if err := configdir.MakePath(configPath); err != nil {
+	if err := configdir.MakePath(AppConfigPath); err != nil {
 		return err
 	}
 
-	if _, err := os.Stat(configFile); os.IsNotExist(err) {
+	if _, err := os.Stat(configFilePath); os.IsNotExist(err) {
 		return SaveConfig()
 	}
 
-	file, err := os.Open(configFile)
+	file, err := os.Open(configFilePath)
 	if err != nil {
 		return err
 	}
@@ -55,7 +55,7 @@ func ReadOrCreateConfig() error {
 }
 
 func SaveConfig() error {
-	file, err := os.Create(configFile)
+	file, err := os.Create(configFilePath)
 	if err != nil {
 		return err
 	}
