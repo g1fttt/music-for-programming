@@ -11,9 +11,13 @@ import (
 )
 
 func main() {
-	logFilePath := filepath.Join(player.AppConfigPath, "log.txt")
+	if err := player.InitConfigDir(); err != nil {
+		panic(err)
+	}
 
+	logFilePath := filepath.Join(player.AppConfigPath, "log.txt")
 	logFile, err := os.OpenFile(logFilePath, os.O_CREATE|os.O_WRONLY, 0666)
+
 	if err != nil {
 		panic("Log file initialization failed")
 	}

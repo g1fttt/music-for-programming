@@ -31,11 +31,15 @@ func DefaultConfig() Config {
 	}
 }
 
-func ReadOrCreateConfig() error {
+func InitConfigDir() error {
 	if err := configdir.MakePath(AppConfigPath); err != nil {
 		return err
 	}
 
+	return nil
+}
+
+func ReadOrCreateConfig() error {
 	if _, err := os.Stat(configFilePath); os.IsNotExist(err) {
 		return SaveConfig()
 	}
